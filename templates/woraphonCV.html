@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ cv.name }} | CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/woraphonCV.css') }}">
+</head>
+<body>
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <a href="{{ url_for('woraphonCV') }}" class="brand" title="Home">W</a>
+        <div class="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchBox" placeholder="Search this profile">
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#about" class="nav-item active"><i class="fa-solid fa-house"></i><span>About</span></a>
+        <a href="#experience" class="nav-item"><i class="fa-solid fa-briefcase"></i><span>Experience</span></a>
+        <a href="#education" class="nav-item"><i class="fa-solid fa-graduation-cap"></i><span>Education</span></a>
+        <a href="#projects" class="nav-item"><i class="fa-solid fa-diagram-project"></i><span>Projects</span></a>
+        <a href="#skills" class="nav-item"><i class="fa-solid fa-star"></i><span>Skills</span></a>
+        <button class="nav-item" id="themeToggle" type="button"><i class="fa-solid fa-moon"></i><span>Theme</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= MAIN ================= -->
+  <main class="container">
+    <div class="main-col">
+
+      <!-- Profile card -->
+      <section class="card profile-card">
+        <div class="cover"{% if cv.banner %} style="background-image: url('{{ url_for('static', filename=cv.banner) }}')"{% endif %}></div>
+        <div class="profile-body">
+          <div class="avatar">
+            {% if cv.photo %}
+              <img src="{{ url_for('static', filename=cv.photo) }}" alt="{{ cv.name }}" id="avatarImg">
+            {% else %}
+              <span>{{ cv.name[0] }}</span>
+            {% endif %}
+            {% if cv.open_to_work %}<div class="otw-ring" title="Open to work"></div>{% endif %}
+          </div>
+
+          <div class="profile-info">
+            <div class="profile-text">
+              <h1>{{ cv.name }} <span class="pronouns">{{ cv.pronouns }}</span></h1>
+              <p class="headline">{{ cv.headline }}</p>
+              <p class="meta">
+                {{ cv.location }} ·
+                <a href="#" id="openContact">Contact info</a>
+              </p>
+              <p class="connections" id="connections">{{ cv.connections }} connections</p>
+            </div>
+            <div class="org-list">
+              {% for edu in cv.education[:1] %}
+              <div class="org"><span class="mini-logo">{{ edu.logo }}</span>{{ edu.school }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            <button class="btn btn-primary" id="connectBtn"><i class="fa-solid fa-user-plus"></i> Connect</button>
+            <button class="btn btn-outline" id="messageBtn"><i class="fa-solid fa-paper-plane"></i> Message</button>
+            <button class="btn btn-ghost" id="downloadBtn"><i class="fa-solid fa-print"></i> Save as PDF</button>
+          </div>
+
+          {% if cv.open_to_work %}
+          <div class="otw-box">
+            <strong>Open to work</strong>
+            <p>Internship / Data Analyst / AI &amp; Data Science roles</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- About -->
+      <section class="card section" id="about" data-search>
+        <h2>About</h2>
+        <p class="about-text clamp" id="aboutText">{{ cv.about }}</p>
+        <button class="see-more" id="aboutToggle">…see more</button>
+      </section>
+
+      <!-- Experience -->
+      <section class="card section" id="experience" data-search>
+        <h2>Experience</h2>
+        {% for ex in cv.experience %}
+        <div class="item">
+          <div class="logo">{{ ex.logo }}</div>
+          <div class="item-body">
+            <h3>{{ ex.title }}</h3>
+            <p class="sub">{{ ex.company }} · {{ ex.type }}</p>
+            <p class="muted">{{ ex.period }}</p>
+            <p class="muted">{{ ex.location }}</p>
+            <ul>
+              {% for pt in ex.points %}<li>{{ pt }}</li>{% endfor %}
+            </ul>
+            <p class="skill-line"><i class="fa-regular fa-gem"></i> {{ ex.skills | join(' · ') }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Education -->
+      <section class="card section" id="education" data-search>
+        <h2>Education</h2>
+        {% for edu in cv.education %}
+        <div class="item">
+          <div class="logo">{{ edu.logo }}</div>
+          <div class="item-body">
+            <h3>{{ edu.school }}</h3>
+            <p class="sub">{{ edu.degree }}</p>
+            <p class="muted">{{ edu.period }}</p>
+            <p>{{ edu.detail }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Projects -->
+      <section class="card section" id="projects" data-search>
+        <h2>Projects</h2>
+        {% for pj in cv.projects %}
+        <div class="item">
+          <div class="logo logo-icon"><i class="fa-solid fa-code"></i></div>
+          <div class="item-body">
+            <h3>{{ pj.name }}</h3>
+            <p class="muted">{{ pj.period }}</p>
+            <p>{{ pj.desc }}</p>
+            <div class="tags">
+              {% for t in pj.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+
+      <!-- Skills -->
+      <section class="card section" id="skills" data-search>
+        <h2>Skills</h2>
+        <div id="skillList">
+          {% for sk in cv.skills %}
+          <div class="skill {% if loop.index > 4 %}hidden-skill{% endif %}" data-skill="{{ sk.name }}">
+            <div>
+              <h3>{{ sk.name }}</h3>
+              <p class="muted"><i class="fa-solid fa-users"></i> <span class="endorse-count">{{ sk.endorse }}</span> endorsements</p>
+            </div>
+            <button class="btn btn-outline btn-sm endorse-btn">Endorse</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% if cv.skills|length > 4 %}
+        <button class="show-all" id="showAllSkills">Show all {{ cv.skills|length }} skills <i class="fa-solid fa-arrow-right"></i></button>
+        {% endif %}
+      </section>
+
+      <!-- Certifications -->
+      {% if cv.certifications %}
+      <section class="card section" id="certifications" data-search>
+        <h2>Licenses &amp; certifications</h2>
+        {% for c in cv.certifications %}
+        <div class="item">
+          <div class="logo logo-icon"><i class="fa-solid fa-certificate"></i></div>
+          <div class="item-body">
+            <h3>{{ c.name }}</h3>
+            <p class="sub">{{ c.issuer }}</p>
+            <p class="muted">Issued {{ c.date }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+      {% endif %}
+
+      <!-- Languages -->
+      <section class="card section" id="languages" data-search>
+        <h2>Languages</h2>
+        {% for lang in cv.languages %}
+        <div class="lang">
+          <h3>{{ lang.name }}</h3>
+          <p class="muted">{{ lang.level }}</p>
+        </div>
+        {% endfor %}
+      </section>
+    </div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="side-col">
+      <section class="card side-card">
+        <div class="side-row">
+          <div>
+            <h3>Profile language</h3>
+            <p class="muted">English</p>
+          </div>
+        </div>
+        <hr>
+        <div class="side-row">
+          <div>
+            <h3>Public profile &amp; URL</h3>
+            <p class="muted url" id="profileUrl"></p>
+          </div>
+          <button class="icon-btn" id="copyUrl" title="Copy link"><i class="fa-regular fa-copy"></i></button>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>Profile views</h3>
+        <p class="big-number" id="viewCount">0</p>
+        <p class="muted">Counted in this browser</p>
+      </section>
+
+      <section class="card side-card">
+        <h3>Top skills</h3>
+        <div class="tags">
+          {% for sk in cv.skills[:5] %}<span class="tag">{{ sk.name }}</span>{% endfor %}
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>Course</h3>
+        <p><a href="{{ url_for('helloKKU') }}">AI Prototype</a></p>
+        <p class="muted">Department of Statistics, Khon Kaen University</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <p><span class="brand brand-sm">W</span> {{ cv.name }} © 2026 · Built with Flask, HTML, CSS &amp; JavaScript</p>
+  </footer>
+
+  <!-- ================= CONTACT MODAL ================= -->
+  <div class="modal" id="contactModal" aria-hidden="true">
+    <div class="modal-box" role="dialog" aria-labelledby="contactTitle">
+      <div class="modal-head">
+        <h2 id="contactTitle">{{ cv.name }}</h2>
+        <button class="icon-btn" id="closeContact" title="Close">&times;</button>
+      </div>
+      <h3>Contact info</h3>
+      <div class="contact-row"><i class="fa-solid fa-envelope"></i>
+        <div><strong>Email</strong><br><a href="mailto:{{ cv.contact.email }}">{{ cv.contact.email }}</a></div></div>
+      <div class="contact-row"><i class="fa-brands fa-github"></i>
+        <div><strong>GitHub</strong><br><a href="https://{{ cv.contact.github }}" target="_blank" rel="noopener">{{ cv.contact.github }}</a></div></div>
+      <div class="contact-row"><i class="fa-solid fa-link"></i>
+        <div><strong>Profile</strong><br><a href="{{ cv.contact.profile_url }}">{{ cv.contact.profile_url }}</a></div></div>
+    </div>
+  </div>
+
+  <!-- ================= PHOTO VIEWER ================= -->
+  <div class="modal photo-modal" id="photoModal" aria-hidden="true">
+    {% if cv.photo %}<img src="{{ url_for('static', filename=cv.photo) }}" alt="{{ cv.name }}">{% endif %}
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="{{ url_for('static', filename='js/woraphonCV.js') }}"></script>
+</body>
+</html>
